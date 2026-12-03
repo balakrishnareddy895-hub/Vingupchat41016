@@ -57,7 +57,7 @@ jobs:
             echo "Writing google-services.json from GitHub Secret..."
             echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
           elif [ ! -f "app/google-services.json" ]; then
-            echo "No google-services.json found; generating CI mock config for com.vingupchat.social..."
+            echo "Generating CI mock google-services.json for com.vingupchat.social.app..."
             cat << 'EOF' > app/google-services.json
           {
             "project_info": {
@@ -70,7 +70,7 @@ jobs:
                 "client_info": {
                   "mobilesdk_app_id": "1:123456789000:android:0000000000000000",
                   "android_client_info": {
-                    "package_name": "com.vingupchat.social"
+                    "package_name": "com.vingupchat.social.app"
                   }
                 },
                 "api_key": [
