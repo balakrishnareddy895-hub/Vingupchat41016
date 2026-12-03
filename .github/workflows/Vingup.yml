@@ -19,14 +19,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Locate Project Root & Inspect Structure
+      - name: Extract Source Archive & Locate Project Root
         id: locate
         run: |
-          echo "Repository root contents:"
-          ls -la
-          BUILD_FILE=$(find . -maxdepth 3 -name "settings.gradle.kts" -o -name "settings.gradle" | head -n 1)
+          if [ -f "VINGUP_CHAT_4.10.16_FULL_REBRAND.zip" ]; then
+            echo "Found VINGUP_CHAT_4.10.16_FULL_REBRAND.zip, extracting..."
+            unzip -q VINGUP_CHAT_4.10.16_FULL_REBRAND.zip -d extracted_project
+          fi
+          BUILD_FILE=$(find . -maxdepth 4 -name "settings.gradle.kts" -o -name "settings.gradle" | head -n 1)
           if [ -z "$BUILD_FILE" ]; then
-            echo "::error::Could not find settings.gradle.kts anywhere in the repository!"
+            echo "::error::Could not find settings.gradle.kts after extraction!"
+            ls -la
             exit 1
           fi
           PROJECT_DIR=$(dirname "$BUILD_FILE")
@@ -74,16 +77,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Verify Supabase Migrations
+      - name: Extract & Verify Supabase Migrations
         run: |
-          MIGRATIONS_DIR=$(find . -maxdepth 4 -type d -path "*/backend/supabase/migrations" | head -n 1)
+          if [ -f "VINGUP_CHAT_4.10.16_FULL_REBRAND.zip" ]; then
+            unzip -q VINGUP_CHAT_4.10.16_FULL_REBRAND.zip -d extracted_project
+          fi
+          MIGRATIONS_DIR=$(find . -maxdepth 5 -type d -path "*/backend/supabase/migrations" | head -n 1)
           if [ -z "$MIGRATIONS_DIR" ]; then
             echo "::error::Could not find backend/supabase/migrations directory!"
-            ls -la
             exit 1
           fi
           echo "Found migrations at: $MIGRATIONS_DIR"
-          ls -la "$MIGRATIONS_DIR"
           test -f "$MIGRATIONS_DIR/039_vingupchat_groups.sql"
           test -f "$MIGRATIONS_DIR/040_vingupchat_group_calls.sql"
           test -f "$MIGRATIONS_DIR/041_vingupchat_post_friends_visibility.sql"
